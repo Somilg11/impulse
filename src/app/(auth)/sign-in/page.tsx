@@ -7,6 +7,10 @@ import { ChevronLeft, Github, Loader2 } from "lucide-react";
 
 import { signIn } from "@/lib/auth-client";
 import { safeInternalPath } from "@/lib/app-url";
+import theme from "../../landing.module.css";
+import styles from "./sign-in.module.css";
+import { ImpulseMark } from "@/components/impulse-mark";
+import { PixelWave } from "@/components/pixel-wave";
 
 type Provider = "github" | "google";
 
@@ -51,19 +55,24 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-ink text-white antialiased [--tight:-0.035em]">
+    <div className={`${theme.landing} ${styles.auth} relative flex min-h-screen flex-col bg-ink text-white antialiased [--tight:-0.035em]`}>
+      <PixelWave className={theme.pixelBanner} />
       {/* Back to the marketing site, positioned like a macOS window control */}
       <Link
         href="/"
-        className="group absolute left-5 top-5 inline-flex items-center gap-1 text-[13px] text-zinc-500 transition-colors hover:text-zinc-300"
+        className={styles.back}
       >
-        <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+        <ChevronLeft className="h-4 w-4" />
         Impulse
       </Link>
 
-      <main className="flex flex-1 items-center justify-center px-5 py-20">
-        <div className="w-full max-w-[22rem]">
+      <main className={styles.main}>
+        <div className={styles.authFrame}>
+        <PixelWave className={styles.framePixels} variant="frame" />
+        <div className={styles.card}>
+          <span className={styles.cardMark}><ImpulseMark /></span>
           <div className="rise text-center">
+            <p className={styles.kicker}>YOUR API WORKSPACE</p>
             <h1 className="text-[32px] font-semibold leading-tight tracking-[var(--tight)]">
               Welcome back
             </h1>
@@ -79,7 +88,7 @@ const LoginPage = () => {
             <button
               onClick={() => start("github")}
               disabled={pending !== null}
-              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-white text-[15px] font-medium text-black transition-opacity hover:opacity-90 disabled:opacity-50"
+              className={styles.githubButton}
             >
               {pending === "github" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -92,7 +101,7 @@ const LoginPage = () => {
             <button
               onClick={() => start("google")}
               disabled={pending !== null}
-              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-hairline-strong bg-white/[0.04] text-[15px] font-medium text-white transition-colors hover:bg-white/[0.08] disabled:opacity-50"
+              className={styles.googleButton}
             >
               {pending === "google" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -109,6 +118,7 @@ const LoginPage = () => {
           >
             A personal workspace is created automatically on your first sign-in.
           </p>
+        </div>
         </div>
       </main>
 

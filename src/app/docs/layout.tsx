@@ -2,6 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import styles from "./docs.module.css";
+import theme from "../landing.module.css";
+import { ImpulseMark } from "@/components/impulse-mark";
+import { PixelWave } from "@/components/pixel-wave";
 import {
   BookOpen,
   ChevronRight,
@@ -42,17 +46,17 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
   }, [searchQuery, sidebarItems]);
 
   return (
-    <div className="min-h-screen bg-ink text-white antialiased [--tight:-0.035em]">
+    <div className={`${theme.landing} ${styles.docs} min-h-screen bg-ink text-white antialiased [--tight:-0.035em]`}>
+      <PixelWave className={theme.pixelBanner} />
       {/* --------------------------------------------------------- header */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-hairline bg-ink/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-12 max-w-[1120px] items-center justify-between px-5">
+      <header className={styles.header}>
+        <div className="mx-auto flex h-[72px] max-w-[1120px] items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
-            <Link href="/" className="flex items-center gap-2">
-              <Terminal className="h-[15px] w-[15px]" strokeWidth={2.5} />
-              <span className="text-[13px] font-semibold tracking-[-0.01em]">Impulse</span>
+            <Link href="/" className={theme.brandLink}>
+              <span className={theme.logo}><ImpulseMark /></span>
+              <span className="text-[15px] font-semibold tracking-[-0.01em]">impulse</span>
             </Link>
-            <span className="text-[13px] text-zinc-700">/</span>
-            <span className="text-[13px] text-zinc-400">Docs</span>
+            <span className={`${theme.floatingLink} ${styles.docsCurrent}`}>Docs</span>
           </div>
 
           <div className="flex items-center gap-5">
@@ -62,23 +66,24 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search"
+                placeholder="Search sections"
+                aria-label="Search documentation sections"
                 className="h-7 w-52 rounded-lg border border-hairline bg-white/[0.04] pl-8 pr-3 text-[12.5px] text-zinc-200 placeholder-zinc-600 transition-colors focus:border-hairline-strong focus:outline-none"
               />
             </div>
             <Link
               href="/workspace"
-              className="text-[12px] text-brand transition-opacity hover:opacity-80"
+              className={theme.navButton}
             >
-              Open app
+              Open workspace <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1120px] gap-12 px-5 pt-12">
+      <div className={`${styles.body} mx-auto flex max-w-[1120px] gap-12 px-5`}>
         {/* -------------------------------------------------------- sidebar */}
-        <aside className="sticky top-12 hidden h-[calc(100vh-3rem)] w-52 shrink-0 overflow-y-auto py-12 lg:block">
+        <aside className={`${styles.sidebar} sticky top-[72px] hidden h-[calc(100vh-72px)] w-52 shrink-0 overflow-y-auto py-12 lg:block`}>
           <p className="mb-4 px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-600">
             Documentation
           </p>
@@ -90,7 +95,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                   key={item.name}
                   href={item.href}
                   onClick={() => setSearchQuery("")}
-                  className="group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] text-zinc-500 transition-colors hover:bg-white/[0.05] hover:text-white"
+                  className={`${styles.sidebarLink} group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-zinc-500 transition-colors hover:bg-white/[0.05] hover:text-white`}
                 >
                   <item.icon
                     className="h-3.5 w-3.5 text-zinc-700 transition-colors group-hover:text-brand"
@@ -116,14 +121,20 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                 className="group mt-3 inline-flex items-center gap-1 text-[12px] text-brand transition-opacity hover:opacity-80"
               >
                 GitHub
-                <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                <ChevronRight className="h-3 w-3" />
               </Link>
             </div>
           </div>
         </aside>
 
         {/* -------------------------------------------------------- content */}
-        <main className="min-w-0 flex-1 py-12 pb-32">
+        <main className={`${styles.content} min-w-0 flex-1 py-12 pb-32`}>
+          <details className={styles.mobileNav}>
+            <summary>Browse documentation</summary>
+            <nav aria-label="Documentation sections">
+              {sidebarItems.map((item) => <Link key={item.href} href={item.href}>{item.name}</Link>)}
+            </nav>
+          </details>
           <div className="max-w-[46rem]">{children}</div>
         </main>
       </div>

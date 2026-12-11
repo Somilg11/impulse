@@ -1,0 +1,35 @@
+.docs { background: #08090b; }
+.header { position: relative; z-index: 2; border: 0; background: transparent; }
+.header input { border-color: #343941; background: #1b1e23; }
+.body { position: relative; min-height: calc(100vh - 72px); }
+.sidebar { border-right: 1px solid #24262b; padding-right: 20px; }
+.sidebarLink { border: 1px solid transparent; }
+.sidebarLink:hover, .sidebarLink:focus-visible { border-color: #273b56; color: #d3e4ff; background: #101b2a; }
+.content { padding-left: 8px; }
+.intro { position: relative; overflow: hidden; padding: 38px; border: 1px solid #263c5b; border-radius: 18px; background: #0c1421; }
+.introPixels { position: absolute; top: 0; right: 0; display: block; width: 100%; height: 150px; opacity: .3; mask-image: linear-gradient(90deg, transparent, #000); pointer-events: none; }
+.intro h1, .intro p, .label { position: relative; z-index: 1; }
+.intro h1 span { color: #8cbcff; }
+.label { display: inline-flex; gap: 9px; margin-bottom: 22px; color: #88b4f3; font: 10px var(--font-geist-mono), monospace; letter-spacing: .12em; }
+.label span { color: #8cbcff; }
+.docSection { padding-top: 30px; border-top: 1px solid #24262b; }
+.docSection h2 { letter-spacing: -.035em; }
+.document :global(.text-xs) { font-size: 13px; line-height: 1.6; }
+.document :global(.text-zinc-500) { color: #a1a1aa; }
+.document :global(.text-zinc-600) { color: #90909a; }
+.docSection :is(a, button) { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
+.mobileNav { display: none; }
+@media (max-width: 1023px) {
+  .body { display: block; }
+  .content { padding-left: 0; }
+  .mobileNav { display: block; margin-bottom: 25px; border: 1px solid #2b3441; border-radius: 10px; background: #10151e; }
+  .mobileNav summary { padding: 13px 15px; color: #dce9fc; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .mobileNav nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 12px; padding: 0 15px 15px; }
+  .mobileNav a { padding: 7px 0; color: #a2b7d5; font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .intro { padding: 26px 22px; }
+}
+@media (max-width: 390px) {
+  .docsCurrent { display: none; }
+}

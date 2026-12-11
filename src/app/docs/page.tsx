@@ -22,6 +22,8 @@ import {
   Radio,
 } from "lucide-react";
 import Link from "next/link";
+import styles from "./docs.module.css";
+import { PixelWave } from "@/components/pixel-wave";
 
 export default function DocsPage() {
   const sections = [
@@ -579,13 +581,15 @@ export default function DocsPage() {
   ];
 
   return (
-    <div className="space-y-24">
+    <div className={`${styles.document} space-y-24`}>
       {/* Intro section */}
-      <section>
+      <section className={styles.intro}>
+        <PixelWave className={styles.introPixels} />
+        <span className={styles.label}>THE IMPULSE GUIDE <span aria-hidden="true">✳</span></span>
         <h1 className="text-balance text-[clamp(2.25rem,5vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-white mb-6">
-          Impulse Documentation
+          Get to know<br /><span>your workspace.</span>
         </h1>
-        <p className="text-pretty text-[17px] leading-relaxed text-zinc-400 mb-16">
+        <p className="text-pretty text-[17px] leading-relaxed text-zinc-400">
           How to build, send, and share API requests with Impulse &mdash; including what is
           and is not built yet.
         </p>
@@ -593,7 +597,7 @@ export default function DocsPage() {
 
       {/* Render sections */}
       {sections.map((section) => (
-        <section key={section.id} id={section.id} className="scroll-mt-24">
+        <section key={section.id} id={section.id} className={`${styles.docSection} scroll-mt-24`}>
           <div className="mb-7 flex items-center gap-3">
             {section.icon}
             <h2 className="text-[26px] font-semibold tracking-[-0.025em] text-white">
@@ -618,15 +622,11 @@ export default function DocsPage() {
           .
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link href="https://github.com/Somilg11" target="_blank">
-            <button className="rounded-full bg-brand px-7 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-brand-hover">
+          <Link href="https://github.com/Somilg11" target="_blank" className="rounded-xl bg-brand px-7 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-brand-hover">
               Contact Developer
-            </button>
           </Link>
-          <Link href="https://github.com/Somilg11/impulse/issues" target="_blank">
-            <button className="rounded-full border border-hairline-strong bg-white/[0.04] px-7 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-white/[0.08]">
+          <Link href="https://github.com/Somilg11/impulse/issues" target="_blank" className="rounded-xl border border-hairline-strong bg-white/[0.04] px-7 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-white/[0.08]">
               Report Bug
-            </button>
           </Link>
         </div>
       </section>

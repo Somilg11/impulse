@@ -1,9 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Github, Terminal } from "lucide-react";
+import { Instrument_Serif } from "next/font/google";
+import { useEffect, useState } from "react";
+import { ArrowRight, Check, ChevronRight, Code2, FolderTree, Github, Globe2, Laptop, Radio, Server, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
+import styles from "./landing.module.css";
+import { ImpulseMark } from "@/components/impulse-mark";
+import { PixelWave } from "@/components/pixel-wave";
 
 const GITHUB_URL = "https://github.com/Somilg11/impulse";
+
+const quoteFont = Instrument_Serif({ weight: "400", style: "italic", subsets: ["latin"], display: "swap" });
+const heroFont = Instrument_Serif({ weight: "400", style: "normal", subsets: ["latin"], display: "swap" });
 
 /* --------------------------------------------------------------------------
  * Small presentational primitives.
@@ -22,7 +30,7 @@ function Panel({
 }) {
   return (
     <div
-      className={`rounded-2xl bg-gradient-to-b from-white/[0.055] to-white/[0.015] p-px ${className}`}
+      className={`${styles.panel} rounded-2xl bg-gradient-to-b from-white/[0.055] to-white/[0.015] p-px ${className}`}
     >
       <div className="h-full rounded-[15px] bg-ink-raised">{children}</div>
     </div>
@@ -44,49 +52,85 @@ function MethodTag({ method }: { method: string }) {
   );
 }
 
+const features = [
+  { icon: Globe2, title: "REST requests", description: "Send requests from your browser or through the server proxy.", sample: ["GET", "/v1/customers", "200 OK"] },
+  { icon: Radio, title: "WebSockets", description: "Connect, send messages, and follow the conversation in real time.", sample: ["CONNECTED", "wss://api.example.com", "● LIVE"] },
+  { icon: SlidersHorizontal, title: "Environments", description: "Switch between local, staging, and production with reusable variables.", sample: ["STAGING", "{{baseUrl}}", "→ API"] },
+  { icon: Check, title: "Response tests", description: "Check status, timing, headers, and JSON paths without writing scripts.", sample: ["PASS", "status equals 200", "✓"] },
+  { icon: FolderTree, title: "Shared collections", description: "Organize requests into folders and share them with your workspace.", sample: ["TEAM", "Payments / Charges", "↗"] },
+  { icon: Code2, title: "Export as code", description: "Turn a request into a snippet you can share or run elsewhere.", sample: ["cURL", "curl -X POST ...", "</>"] },
+];
+
+function WorkspacePrompt() {
+  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (dismissed) return;
+    const onScroll = () => {
+      if (window.scrollY > 700) setVisible(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [dismissed]);
+
+  if (!visible || dismissed) return null;
+  return (
+    <aside className={styles.prompt} aria-label="Explore Impulse">
+      <button className={styles.promptClose} aria-label="Dismiss workspace prompt" onClick={() => setDismissed(true)}><X size={17} /></button>
+      <span className={styles.promptMark} aria-hidden="true"><ImpulseMark /></span>
+      <h2>Ready to send a request?</h2>
+      <p>Open your workspace and bring your APIs together.</p>
+      <div className={styles.promptLinks}>
+        <Link href={GITHUB_URL} target="_blank"><Github size={16} /> GitHub</Link>
+        <Link href="/docs">Read the docs</Link>
+      </div>
+      <Link href="/sign-in" className={styles.primaryButton}>Open workspace <ArrowRight size={16} /></Link>
+    </aside>
+  );
+}
+
 /* ------------------------------------------------------------------ page */
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-ink text-white antialiased [--tight:-0.035em]">
+    <div className={`${styles.landing} min-h-screen bg-ink text-white antialiased [--tight:-0.035em]`}>
+      <PixelWave className={styles.pixelBanner} />
       {/* ------------------------------------------------------------- nav */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-hairline bg-ink/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-12 max-w-[1120px] items-center justify-between px-5">
-          <Link href="/" className="flex items-center gap-2">
-            <Terminal className="h-[15px] w-[15px] text-white" strokeWidth={2.5} />
-            <span className="text-[13px] font-semibold tracking-[-0.01em]">Impulse</span>
+      <header className={`${styles.header} ${styles.homeHeader}`}>
+        <div className="mx-auto flex h-[72px] max-w-[1120px] items-center justify-between px-5">
+          <Link href="/" className={styles.brandLink}>
+            <span className={styles.logo}><ImpulseMark /></span>
+            <span className="text-[17px] font-semibold tracking-[-0.03em]">impulse</span>
           </Link>
 
-          <nav className="flex items-center gap-7 text-[12px] text-zinc-400">
-            <Link href="/docs" className="transition-colors hover:text-white">
+          <nav aria-label="Main navigation" className={styles.floatingNav}>
+            <Link href="/docs" className={styles.floatingLink}>
               Docs
             </Link>
             <Link
               href={GITHUB_URL}
               target="_blank"
-              className="hidden transition-colors hover:text-white sm:block"
+              className={`${styles.floatingLink} ${styles.githubNavLink}`}
             >
               GitHub
             </Link>
-            <Link href="/sign-in" className="text-brand transition-opacity hover:opacity-80">
-              Sign in
+            <Link href="/sign-in" className={styles.navButton}>
+              Open workspace <span aria-hidden="true">↗</span>
             </Link>
           </nav>
         </div>
       </header>
 
       {/* ------------------------------------------------------------ hero */}
-      <section className="px-5 pt-36 pb-20 sm:pt-44">
-        <div className="mx-auto max-w-[1120px] text-center">
-          <h1 className="rise text-balance text-[clamp(2.75rem,7.5vw,5.25rem)] font-semibold leading-[1.02] tracking-[var(--tight)]">
-            An API client
-            <br />
-            worth sharing.
-          </h1>
+      <section className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <p className={`${styles.heroIntro} ${heroFont.className}`}>A collaborative API workspace</p>
+          <h1 className={styles.headline}>Your APIs, <span className={styles.headlineIcon} aria-hidden="true"><ImpulseMark /></span> in sync.</h1>
 
           <p
-            className="rise mx-auto mt-7 max-w-[34rem] text-pretty text-[17px] leading-relaxed text-zinc-400 sm:text-[19px]"
-            style={{ animationDelay: "80ms" }}
+            className="mt-2 max-w-[48rem] text-pretty text-[15px] leading-relaxed text-zinc-400"
           >
             Test REST and WebSocket APIs in the browser. Share collections with your
             team, switch environments in a keystroke, and still reach the server running
@@ -94,30 +138,31 @@ export default function Home() {
           </p>
 
           <div
-            className="rise mt-10 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-7"
-            style={{ animationDelay: "160ms" }}
+            className="mt-9 flex flex-wrap items-center gap-3"
           >
             <Link
               href="/sign-in"
-              className="inline-flex h-11 items-center rounded-full bg-brand px-7 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover"
+              className={styles.primaryButton}
             >
-              Get started
+              Open workspace <span aria-hidden="true">→</span>
             </Link>
             <Link
               href="/docs"
-              className="group inline-flex items-center gap-1 text-[15px] text-brand transition-opacity hover:opacity-80"
+              className={styles.secondaryButton}
             >
               Read the docs
-              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
+      </section>
 
         {/* -------------------------------------------------- product shot */}
-        <div
-          className="rise mx-auto mt-20 max-w-[1080px]"
-          style={{ animationDelay: "240ms" }}
-        >
+      <section className={styles.showcase}>
+        <div className="mx-auto max-w-[1080px]">
+          <h2 className="mb-8 text-[clamp(2rem,4vw,3rem)] font-semibold tracking-[-0.04em]">Inside the workspace</h2>
+          <div className={styles.previewBorder}>
+          <PixelWave className={styles.framePixels} variant="frame" />
           <div className="rounded-[18px] bg-gradient-to-b from-white/[0.09] to-white/[0.02] p-px shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)]">
             <div className="overflow-hidden rounded-[17px] bg-[#0c0f16]">
               {/* title bar */}
@@ -204,6 +249,7 @@ export default function Home() {
               </div>
             </div>
           </div>
+          </div>
         </div>
       </section>
 
@@ -220,57 +266,35 @@ export default function Home() {
               You need both.
             </h2>
             <p className="mx-auto mt-6 max-w-[32rem] text-pretty text-[16px] leading-relaxed text-zinc-400">
-              Where a request leaves from decides what it can reach. Browser-only tools
-              cannot touch your laptop. Server-only tools cannot either.
+              Send locally from your browser, or use the proxy when an API blocks
+              cross-origin requests.
             </p>
           </div>
 
           <div className="mt-16 grid gap-4 md:grid-cols-2">
             <Panel>
-              <div className="flex h-full flex-col p-7">
-                <span className="font-mono text-[11px] tracking-[0.1em] text-zinc-600">
-                  01 — BROWSER
-                </span>
-                <h3 className="mt-4 text-[22px] font-semibold tracking-[-0.02em]">
-                  Straight from your machine
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
-                  Reaches <span className="font-mono text-zinc-300">localhost</span>,
-                  private networks, and anything on your VPN. Cookies are never attached.
-                </p>
-
-                <div className="mt-7 rounded-xl border border-hairline bg-black/40 p-4 font-mono text-[12px]">
-                  <div className="flex items-center gap-2 text-zinc-500">
-                    <span className="h-1.5 w-1.5 rounded-full bg-status-ok" />
-                    you → localhost:8080
-                  </div>
-                  <div className="mt-2 pl-[14px] text-status-ok">200 · 12 ms</div>
+              <div className={styles.modeCard}>
+                <div className={styles.modeTop}><span className={styles.modeIcon}><Laptop size={19} /></span><span>01 / BROWSER</span><span className={styles.modePill}>DIRECT</span></div>
+                <h3>Straight from your machine</h3>
+                <p>Reach <code>localhost</code>, private networks, and your VPN. Browser CORS rules still apply.</p>
+                <div className={styles.modeDiagram}>
+                  <div className={styles.modeRoute}><span><Laptop size={16} /> Browser</span><span className={styles.routeLine} /><span><Code2 size={16} /> localhost</span></div>
+                  <div className={styles.modeResult}><span><i /> Request sent locally</span><strong>200 OK</strong></div>
                 </div>
+                <span className={styles.modeFoot}>Your cookies are never attached.</span>
               </div>
             </Panel>
 
             <Panel>
-              <div className="flex h-full flex-col p-7">
-                <span className="font-mono text-[11px] tracking-[0.1em] text-zinc-600">
-                  02 — PROXY
-                </span>
-                <h3 className="mt-4 text-[22px] font-semibold tracking-[-0.02em]">
-                  Around CORS, safely
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
-                  Every response header visible. Rate limited, time and size capped, and
-                  private address ranges refused — rechecked after each redirect.
-                </p>
-
-                <div className="mt-7 rounded-xl border border-hairline bg-black/40 p-4 font-mono text-[12px]">
-                  <div className="flex items-center gap-2 text-zinc-500">
-                    <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                    server → api.stripe.com
-                  </div>
-                  <div className="mt-2 pl-[14px] text-status-server-error">
-                    169.254.169.254 blocked
-                  </div>
+              <div className={`${styles.modeCard} ${styles.proxyCard}`}>
+                <div className={styles.modeTop}><span className={styles.modeIcon}><Server size={19} /></span><span>02 / PROXY</span><span className={styles.modePill}>SERVER</span></div>
+                <h3>Around CORS, safely</h3>
+                <p>Send through the server to reach public APIs and see every response header.</p>
+                <div className={styles.modeDiagram}>
+                  <div className={styles.modeRoute}><span><Server size={16} /> Proxy</span><span className={styles.routeLine} /><span><Globe2 size={16} /> Public API</span></div>
+                  <div className={styles.modeResult}><span><ShieldCheck size={13} /> Private addresses blocked</span><strong>PROTECTED</strong></div>
                 </div>
+                <span className={styles.modeFoot}>Rate limited, with time and size caps.</span>
               </div>
             </Panel>
           </div>
@@ -283,203 +307,50 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------- bento */}
-      <section className="border-t border-hairline px-5 py-28 sm:py-36">
-        <div className="mx-auto max-w-[1120px]">
-          <h2 className="max-w-[26rem] text-balance text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-[1.08] tracking-[var(--tight)]">
-            Built for the way teams actually work.
-          </h2>
-
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {/* environments - wide */}
-            <Panel className="md:col-span-2">
-              <div className="flex h-full flex-col justify-between gap-8 p-7">
-                <div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.02em]">
-                    Environments
-                  </h3>
-                  <p className="mt-2 max-w-[26rem] text-[15px] leading-relaxed text-zinc-400">
-                    Write <span className="font-mono text-zinc-300">{"{{baseUrl}}"}</span>{" "}
-                    once. Point the same collection at local, staging, or production
-                    without touching a request.
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-hairline bg-black/40 p-4 font-mono text-[12px]">
-                  <div className="flex items-center gap-2 border-b border-hairline pb-3">
-                    {["Local", "Staging", "Production"].map((env, i) => (
-                      <span
-                        key={env}
-                        className={`rounded-md px-2.5 py-1 ${
-                          i === 1 ? "bg-brand text-white" : "text-zinc-500"
-                        }`}
-                      >
-                        {env}
-                      </span>
-                    ))}
+      <section className={styles.featureSection}>
+        <div className={styles.patternFrame}>
+          <PixelWave className={styles.framePixels} variant="frame" />
+          <div className={styles.featureInner}>
+            <p className={styles.kicker}>Everything in one workspace</p>
+            <h2>Build it, send it, share it.</h2>
+            <p className={styles.sectionIntro}>From the first request to the final response, keep your API workflow together.</p>
+            <div className={styles.featureGrid}>
+              {features.map(({ icon: Icon, title, description, sample }) => (
+                <article className={styles.featureCard} key={title}>
+                  <div className={styles.featureVisual} aria-hidden="true">
+                    <Icon size={27} strokeWidth={1.5} />
+                    <div className={styles.sampleLine}><span>{sample[0]}</span><span>{sample[1]}</span><span>{sample[2]}</span></div>
                   </div>
-                  <div className="mt-3 space-y-1.5 text-zinc-500">
-                    <div>
-                      <span className="text-brand">baseUrl</span>
-                      <span className="text-zinc-700"> = </span>
-                      https://staging.api.acme.dev
-                    </div>
-                    <div>
-                      <span className="text-brand">token</span>
-                      <span className="text-zinc-700"> = </span>
-                      <span className="text-zinc-700">••••••••••••</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Panel>
-
-            {/* tests */}
-            <Panel>
-              <div className="flex h-full flex-col justify-between gap-8 p-7">
-                <div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.02em]">Tests</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">
-                    Assert on status, timing, headers, or a JSON path. Nothing executes
-                    arbitrary code.
-                  </p>
-                </div>
-
-                <div className="space-y-2 font-mono text-[11px]">
-                  {[
-                    ["Status equals 200", true],
-                    ["Time under 500 ms", true],
-                    ["data.id exists", false],
-                  ].map(([label, ok]) => (
-                    <div key={label as string} className="flex items-center gap-2">
-                      <span className={ok ? "text-status-ok" : "text-status-server-error"}>
-                        {ok ? "✓" : "✕"}
-                      </span>
-                      <span className="text-zinc-500">{label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Panel>
-
-            {/* code export */}
-            <Panel>
-              <div className="flex h-full flex-col justify-between gap-8 p-7">
-                <div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.02em]">
-                    Export as code
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">
-                    Hand a teammate a snippet that runs.
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-hairline bg-black/40 p-3.5 font-mono text-[11px]">
-                  <div className="mb-2.5 flex gap-3 text-zinc-600">
-                    <span className="text-white">cURL</span>
-                    <span>fetch</span>
-                    <span>Python</span>
-                  </div>
-                  <div className="leading-relaxed text-zinc-500">
-                    <span className="text-method-get">curl</span> -X POST \
-                    <br />
-                    <span className="pl-3">&apos;https://…/charges&apos;</span>
-                  </div>
-                </div>
-              </div>
-            </Panel>
-
-            {/* collections */}
-            <Panel>
-              <div className="flex h-full flex-col justify-between gap-8 p-7">
-                <div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.02em]">
-                    Shared workspaces
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">
-                    Nested folders, invite links, and roles enforced on the server.
-                  </p>
-                </div>
-
-                <div className="space-y-1.5 font-mono text-[11px] text-zinc-500">
-                  <div className="flex items-center gap-1.5">
-                    <ChevronRight className="h-3 w-3 rotate-90 text-zinc-700" /> v1
-                  </div>
-                  <div className="flex items-center gap-2 pl-4">
-                    <MethodTag method="GET" /> customers
-                  </div>
-                  <div className="flex items-center gap-2 pl-4">
-                    <MethodTag method="POST" /> charges
-                  </div>
-                </div>
-              </div>
-            </Panel>
-
-            {/* import */}
-            <Panel>
-              <div className="flex h-full flex-col justify-between gap-8 p-7">
-                <div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.02em]">
-                    Bring your collections
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">
-                    Import Postman v2.1 with folders intact. Export whenever you like.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-500">
-                  <span className="rounded-md border border-hairline px-2.5 py-1.5">
-                    Postman
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 text-zinc-700" />
-                  <span className="rounded-md border border-hairline px-2.5 py-1.5 text-zinc-300">
-                    Impulse
-                  </span>
-                </div>
-              </div>
-            </Panel>
+                  <div className={styles.featureText}><h3>{title}</h3><p>{description}</p></div>
+                </article>
+              ))}
+            </div>
+            <Link className={styles.textLink} href="/docs">Explore the docs <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
       </section>
 
       {/* ---------------------------------------------------- self-host */}
-      <section className="border-t border-hairline px-5 py-28 sm:py-36">
-        <div className="mx-auto grid max-w-[1120px] items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <p className="text-[13px] font-medium tracking-[0.06em] text-brand">
-              OPEN SOURCE
-            </p>
-            <h2 className="mt-4 text-balance text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.08] tracking-[var(--tight)]">
-              Your keys never
-              <br />
-              leave your machine.
-            </h2>
-            <p className="mt-6 max-w-[28rem] text-[16px] leading-relaxed text-zinc-400">
-              Run the whole thing yourself against your own Postgres. Four commands, no
-              account, no telemetry.
-            </p>
-            <Link
-              href={GITHUB_URL}
-              target="_blank"
-              className="group mt-8 inline-flex items-center gap-2 text-[15px] text-brand transition-opacity hover:opacity-80"
-            >
-              <Github className="h-4 w-4" />
-              View the source
-              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
+      <section className={styles.setup}>
+        <div className={styles.setupHeading}>
+          <div><p className={styles.kicker}>Open source</p><h2>Make yourself<br />at home.</h2></div>
+          <p>Run Impulse on your own infrastructure. Start with the quickstart, configure your environment, and keep your API workspace close.</p>
+        </div>
+        <div className={styles.setupColumns}>
+          <div className={styles.steps}>
+            <div className={styles.step}><span>1</span><div><h3>Get the code</h3><p>Clone the repository and install the dependencies.</p><pre><code>git clone https://github.com/Somilg11/impulse.git{`\n`}cd impulse{`\n`}npm install</code></pre></div></div>
+            <div className={styles.step}><span>2</span><div><h3>Set up and run</h3><p>Configure <code>.env</code> with your database and OAuth settings, then start the app.</p><pre><code>cp .env.example .env{`\n`}docker compose up -d{`\n`}npx prisma migrate dev{`\n`}npm run dev</code></pre></div></div>
+            <Link href={GITHUB_URL} target="_blank" className={styles.textLink}>View the full quickstart <span aria-hidden="true">↗</span></Link>
           </div>
-
-          <Panel>
-            <div className="p-6">
-              <pre className="overflow-x-auto font-mono text-[12.5px] leading-[1.9] text-zinc-500">
-{`$ `}<span className="text-zinc-200">git clone github.com/Somilg11/impulse</span>{`
-$ `}<span className="text-zinc-200">cp .env.example .env</span>{`
-$ `}<span className="text-zinc-200">docker compose up -d</span>{`
-$ `}<span className="text-zinc-200">npm install && npm run dev</span>{`
-
-`}<span className="text-brand">→ ready on http://localhost:3000</span>
-              </pre>
+          <div className={styles.setupPreviewFrame}>
+            <PixelWave className={styles.framePixels} variant="frame" />
+            <div className={styles.setupPreview}>
+              <span className={styles.setupBadge}>LOCAL WORKSPACE</span>
+              <div className={styles.setupTerminal}><span>~</span> impulse <span>⌁</span><br /><br /><span>$</span> npm run dev<br /><br /><span className="text-method-get">✓</span> Ready on localhost:3000</div>
+              <div className={styles.setupStatus}><span className={styles.statusDot} /> Your workspace, your infrastructure.</div>
+              <p>Bring your own Postgres and sign in with GitHub or Google.</p>
             </div>
-          </Panel>
+          </div>
         </div>
       </section>
 
@@ -501,65 +372,40 @@ $ `}<span className="text-zinc-200">npm install && npm run dev</span>{`
             className="group inline-flex shrink-0 items-center gap-1.5 text-[14px] text-brand transition-opacity hover:opacity-80"
           >
             Watch for releases
-            <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            <ChevronRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </section>
 
       {/* ---------------------------------------------------------- cta */}
-      <section className="border-t border-hairline px-5 py-32 sm:py-40">
-        <div className="mx-auto max-w-[1120px] text-center">
-          <h2 className="text-balance text-[clamp(2.25rem,5.5vw,4rem)] font-semibold leading-[1.05] tracking-[var(--tight)]">
-            Open a tab.
-            <br />
-            Send a request.
-          </h2>
-          <Link
-            href="/sign-in"
-            className="mt-10 inline-flex h-11 items-center rounded-full bg-brand px-8 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover"
-          >
-            Get started
-          </Link>
-          <p className="mt-5 text-[13px] text-zinc-600">
-            GitHub or Google. Nothing to install.
-          </p>
+      <section className={styles.closing}>
+        <div className={styles.closingContent}>
+          <h2 className={quoteFont.className}>Good things start<br />with a single request.</h2>
+          <p className={styles.closingCaption}>A LITTLE SPACE FOR BIG IDEAS</p>
+          <div className={styles.creator}>
+            <span className={styles.creatorMark}><ImpulseMark /></span>
+            <span><strong>Built for curious builders.</strong><small>Made by Somil.</small></span>
+          </div>
+          <p className={styles.closingNote}>Made for the things you build next. <span aria-hidden="true">✳</span></p>
+          <div className={styles.closingActions}>
+            <Link href={GITHUB_URL} target="_blank"><Github size={15} /> View on GitHub <span aria-hidden="true">↗</span></Link>
+            <Link href="/docs"><Code2 size={15} /> Explore docs <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+        <div className={styles.earthStage}>
+          <div className={styles.earth} aria-hidden="true" />
+          <svg className={styles.satellite} viewBox="0 0 64 48" fill="none" aria-hidden="true">
+            <path d="M27 20 10 14l-6 17 17 6 5-15m11 3 17 6 6-17-17-6-5 15" fill="#174978" stroke="#69abff" strokeWidth="2" />
+            <path d="m11 20 13 5M9 25l13 5m-7-13-5 16m38-19-5 15m-2-12 13 5m-15 0 13 5" stroke="#82b9ff" strokeWidth="1" />
+            <path d="m27 17 13 5-5 15-13-5z" fill="#d3e9ff" stroke="#73b2ff" strokeWidth="2" />
+            <path d="m34 18 4-9m-6-1c2 3 6 5 9 3" stroke="#a7d3ff" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="38" cy="8" r="2" fill="#b8dcff" />
+          </svg>
+          <Link href="/sign-in" className={styles.earthAction}>Start building with impulse <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
 
-      {/* ------------------------------------------------------- footer */}
-      <footer className="border-t border-hairline px-5 py-9">
-        <div className="mx-auto flex max-w-[1120px] flex-col items-center justify-between gap-4 text-[12px] text-zinc-600 sm:flex-row">
-          <span>
-            Impulse — by{" "}
-            <Link
-              href="https://github.com/Somilg11"
-              target="_blank"
-              className="text-zinc-400 transition-colors hover:text-white"
-            >
-              Somil Gupta
-            </Link>
-          </span>
-          <nav className="flex items-center gap-7">
-            <Link href="/docs" className="transition-colors hover:text-zinc-300">
-              Docs
-            </Link>
-            <Link
-              href={`${GITHUB_URL}/issues`}
-              target="_blank"
-              className="transition-colors hover:text-zinc-300"
-            >
-              Issues
-            </Link>
-            <Link
-              href={GITHUB_URL}
-              target="_blank"
-              className="transition-colors hover:text-zinc-300"
-            >
-              GitHub
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <WorkspacePrompt />
     </div>
   );
 }
